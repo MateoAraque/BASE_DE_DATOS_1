@@ -1,0 +1,253 @@
+/************************************************************************************************************
+*                                    UNIVERSIDAD TECNOLOGICA  - UTE											*
+*										ESCUELA DE TECNOLOGIAS												*
+*										DESAROLLO DE SOFTWARE												*
+*																											*
+* Fuente :  				POSTGRE SQL											 							*									
+* Actualizacion : 			Fecha : 11 / 12 / 2026															*
+* Autores :					MATEO GABRIEL ARAQUE BASANTES 													*
+************************************************************************************************************/
+
+/* ========================================================================================================*/
+/* CONSULTAR NOMBRE DEL PRODUCTO Y UNA COLUMNA ADICIONAL QUE INDIQUE SI EL PRODUCTO ESTA VIGENTE O NO VIGENTE */
+
+SELECT * FROM public.products LIMIT 100;
+
+1. 
+CASE WHEN THEN ELSE END AS 
+
+2. discontinued
+
+SELECT 	product_id,
+		product_name,
+		discontinued,
+		CASE 
+			WHEN discontinued = 1 THEN 'NO VIGENTE'
+			ELSE 'VIGENTE'
+			END AS Estado
+FROM public.products;
+
+
+/* ========================================================================================================*/
+/* EJEMPLO 2*/
+/* ========================================================================================================*/
+
+SELECT 	product_id,
+		product_name,
+		units_in_stock,
+		CASE 
+			WHEN units_in_stock = 0 THEN 'AGOTADO'
+			WHEN units_in_stock <= 20 AND units_in_stock > 0 THEN 'BAJO'
+			WHEN units_in_stock > 20 THEN 'SUFICIENTE'
+			ELSE 'NO VALIDO'
+			END AS estado_stock
+FROM public.products
+ORDER BY units_in_stock DESC;
+
+/* ========================================================================================================*/
+/* GROUP BY , COUNT() // ORGANIZAR POR AGOTADO, BAJO, SUFICIENTE */ 
+/* ========================================================================================================*/
+
+/* SOLUCION 1 */
+
+SELECT estado_stock, count(estado_stock) FROM (
+SELECT 	product_id,
+		product_name,
+		units_in_stock,
+		CASE 
+			WHEN units_in_stock = 0 THEN 'AGOTADO'
+			WHEN units_in_stock <= 20 AND units_in_stock > 0 THEN 'BAJO'
+			WHEN units_in_stock > 20 THEN 'SUFICIENTE'
+			ELSE 'NO VALIDO'
+			END AS estado_stock
+FROM public.products
+ORDER BY units_in_stock DESC)
+GROUP BY estado_stock;
+
+/* SOLUCION 2 */
+
+SELECT
+    CASE
+        WHEN units_in_stock = 0 THEN 'Agotado'
+        WHEN units_in_stock <= 20 THEN 'Bajo'
+        WHEN units_in_stock > 20 THEN 'Suficiente'
+    END AS estado_stock,
+    COUNT(product_id) AS total_productos
+
+FROM products
+GROUP BY
+    CASE
+        WHEN units_in_stock = 0 THEN 'Agotado'
+        WHEN units_in_stock <= 20 THEN 'Bajo'
+        WHEN units_in_stock > 20 THEN 'Suficiente'
+    END
+ORDER BY total_productos DESC;
+
+/* ========================================================================================================*/
+/* RETO 1*/
+/* ========================================================================================================*/
+
+SELECT 	customer_id,
+		company_name,
+		contact_name,
+		country,
+		CASE 
+			WHEN country = 'Germany' THEN 'Alemania'
+			WHEN country = 'UK' THEN 'Reino Unido'
+			WHEN country = 'France' THEN 'Francia'
+			WHEN country = 'Spain' THEN 'España'
+			ELSE 'Otros'
+			END AS country_es
+FROM public.customers
+ORDER BY country_es DESC;
+
+
+SELECT country_es, count(country_es) FROM (
+SELECT 	customer_id,
+		company_name,
+		contact_name,
+		country,
+		CASE 
+			WHEN country = 'Germany' THEN 'Alemania'
+			WHEN country = 'UK' THEN 'Reino Unido'
+			WHEN country = 'France' THEN 'Francia'
+			WHEN country = 'Spain' THEN 'España'
+			ELSE 'Otros'
+			END AS country_es
+FROM public.customers)
+GROUP BY country_es ;
+
+
+/* RETO 2 */
+
+SELECT	product_id,
+		product_name,
+		category_id,
+		unit_price,
+		CASE
+			WHEN category_id = 1 THEN 'BEBIDAS'
+			WHEN category_id = 2 THEN 'CONDIMIENTOS'
+			WHEN category_id = 3 THEN 'DULCES'
+			WHEN category_id = 4 THEN 'PRODUCTOS LÁCTEOS'
+			ELSE 'OTROS'
+			END AS id_nuevo
+FROM public.products
+ORDER BY id_nuevo DESC;
+
+SELECT id_nuevo, count(id_nuevo) FROM (
+SELECT	product_id,
+		product_name,
+		category_id,
+		unit_price,
+		CASE
+			WHEN category_id = 1 THEN 'BEBIDAS'
+			WHEN category_id = 2 THEN 'CONDIMIENTOS'
+			WHEN category_id = 3 THEN 'DULCES'
+			WHEN category_id = 4 THEN 'PRODUCTOS LÁCTEOS'
+			ELSE 'OTROS'
+			END AS id_nuevo
+FROM public.products)
+GROUP BY id_nuevo ;
+
+/* ========================================================================================================*/		
+/* EJERCICIO 3 */
+/* CONOCER CUANTAS UNIDADES DE PRODUCTOS HAN SIDO SOLICITADOS EN TODOS LOS PEDIDOS*/
+/* PARA SUMAR SE USA SUM() */
+/* ========================================================================================================*/
+
+SELECT * FROM public.products LIMIT 100;
+SELECT * FROM public.order_details LIMIT 100;
+
+SELECT
+SUM(quantity) AS total
+FROM public.order_details;
+
+/* ========================================================================================================*/		
+/* EJERCICIO 4 */
+/* ========================================================================================================*/
+
+SELECT * FROM public.categories LIMIT 100;
+SELECT * FROM public.products LIMIT 100;
+
+SELECT category_id,
+SUM(units_in_stock) AS total_categoria
+FROM public.products
+GROUP BY category_id
+ORDER BY total_categoria;
+
+/* ========================================================================================================*/
+/* HAVING | SE UTILIZA PARA FILTRAR GRUPOS DE REGISTROS DESPEUS DE APLICAR EL GROUP BY */
+/* WHERE | FILTRA REGISTROS  DESPUES DE LA AGRUPACION | HAVING | FILTRA GRUPOS DESPUES DE LA AGRUPACION */
+/* ========================================================================================================*/
+
+/* ESTRUCTURA HAVING */
+SELECT id_cat ,COUNT(*)
+FROM cat
+GROUP BY id_cat
+HAVING COUNT(*) > 5;
+
+/* ========================================================================================================*/
+/* EJERCICIO 1 */
+/* ========================================================================================================*/
+SELECT category_id ,COUNT(*)
+FROM products
+GROUP BY category_id
+HAVING COUNT(*) > 5;
+
+/* ========================================================================================================*/
+/* EJERCICIO 2 | VENTAS POR PRODUCTO */ 
+/* ========================================================================================================*/
+
+SELECT p.product_id, 
+	   p.product_name, 
+	   ROUND(SUM(od. quantity * od.unit_price)::NUMERIC, 3) 
+	   AS total_ventas
+FROM order_details od
+JOIN products p ON od.product_id = p.product_id
+GROUP BY p.product_id, p.product_name
+HAVING SUM(od. quantity * od.unit_price) > 10000;
+
+/* ========================================================================================================*/
+/* EJERCICIO 3 | PRODUCTOS ALTA DEMANDA MAS 500 UNIDADES */ 
+/* ========================================================================================================*/
+
+SELECT 	p.product_id,
+		p.product_name, 
+		SUM(od.quantity) 
+		AS total_quantity
+FROM order_details od 
+JOIN products p ON od.product_id = p.product_id
+GROUP BY p.product_id, p.product_name
+HAVING SUM(od.quantity) > 500
+ORDER BY total_quantity ASC;
+
+/* ========================================================================================================*/
+/* EJERCICIOS EN CLASE 1 | EVALUAR EL DESEMPEÑO DE EMPLEADOS POR CANTIDAD DE ORDENES */ 
+/* ========================================================================================================*/
+
+SELECT * FROM public.orders LIMIT 100;
+SELECT * FROM public.employees LIMIT 100;
+SELECT * FROM public.order_details LIMIT 100;
+
+SELECT 	emp.employee_id,
+		emp.last_name,
+		emp.first_name,
+		COUNT(ord.order_id)
+		AS total_ordenes
+FROM public.orders ord
+JOIN public.employees emp ON ord.employee_id = emp.employee_id
+GROUP BY emp.employee_id, emp.last_name, emp.first_name
+ORDER BY total_ordenes ASC;
+
+
+
+SELECT 	emp.employee_id,
+		emp.last_name,
+		emp.first_name,
+		COUNT(ord.order_id)
+		SUM(ordt.unit_price * ordt.quantity)
+		AS total_ordenes
+FROM public.orders ord AND public.order_details ordt
+JOIN public.employees emp ON ord.employee_id = emp.employee_id
+GROUP BY emp.employee_id, emp.last_name, emp.first_name, 
+ORDER BY total_ordenes ASC;
