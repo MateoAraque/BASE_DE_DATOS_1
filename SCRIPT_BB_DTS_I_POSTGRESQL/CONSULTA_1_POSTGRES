@@ -1,0 +1,82 @@
+/************************************************************************************************************
+*                                    UNIVERSIDAD TECNOLOGICA  - UTE											*
+*										ESCUELA DE TECNOLOGIAS												*
+*										DESAROLLO DE SOFTWARE												*
+*																											*
+* Fuente :  				SQL POSTGRE 														*
+* Desarollo :				Ing.Cristian Rivadeneira Cedeño MSc.											*
+* Actualizacion : 			Fecha : 23 / 11 / 2026															*
+* Autores :																									*
+* - Script :				CONSULTAS DE NORTHWIND													*
+************************************************************************************************************/
+
+/* SE REQUIERE CONOCER LOS PRIMEROS 10 CLIENTES */
+
+SELECT * FROM customers LIMIT 100;
+
+SELECT * FROM public.categories LIMIT 10;
+
+SELECT * FROM public.customer_customer_demo LIMIT 10;
+
+SELECT * FROM public.customer_demographics LIMIT 10;
+
+SELECT * FROM public.employee_territories LIMIT 10;
+
+SELECT * FROM public.employees LIMIT 10;
+
+SELECT * FROM public.order_details LIMIT 10;
+
+SELECT * FROM public.orders LIMIT 10;
+
+SELECT * FROM public.products LIMIT 10;
+
+SELECT * FROM public.region LIMIT 10;
+
+SELECT * FROM public.shippers LIMIT 10;
+
+SELECT * FROM public.suppliers LIMIT 10;
+
+SELECT * FROM public.territories LIMIT 10;
+
+SELECT * FROM public.us_states LIMIT 10;
+
+SELECT product_name,unit_price,discontinued
+FROM public.products
+WHERE unit_price > 75
+
+/* CUANTOS */
+
+SELECT COUNT(*) 
+FROM 
+(SELECT product_name,unit_price,discontinued
+FROM public.products
+WHERE unit_price > 75);
+
+
+SELECT contact_name,country
+FROM public.customers
+WHERE country = 'USA';
+
+SELECT COUNT(*) 
+FROM 
+(SELECT contact_name,country
+FROM public.customers
+WHERE country = 'USA');
+
+
+SELECT contact_name,country
+FROM public.customers
+WHERE country = 'USA' OR country = 'France';
+
+SELECT COUNT(*) 
+FROM 
+(SELECT contact_name,country
+FROM public.customers
+WHERE country = 'USA' OR country = 'France');
+
+
+
+SELECT first_name,birth_date
+FROM public.employees
+WHERE birth_date > '1950-01-01' AND birth_date < '1960-12-31' ;
+
